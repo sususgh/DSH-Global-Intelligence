@@ -61,11 +61,11 @@ def compare_profiles(
 
 def render_comparison_markdown(comparison: CountryComparison) -> str:
     lines = [
-        f"# Country profile comparison: {comparison.left_name} "
-        f"({comparison.left_code}) vs {comparison.right_name} ({comparison.right_code})",
+        (f"# Country profile comparison: {comparison.left_name} "
+         f"({comparison.left_code}) vs {comparison.right_name} ({comparison.right_code})"),
         "",
-        "> This compares available sourced profile records, not the countries' overall "
-        "quality or performance. Missing data is not evidence of absence.",
+        ("> This compares available sourced profile records, not the countries' overall "
+         "quality or performance. Missing data is not evidence of absence."),
         "",
         "| Section | " + comparison.left_name + " | " + comparison.right_name + " |",
         "|---|---|---|",
