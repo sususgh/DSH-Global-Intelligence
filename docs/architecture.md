@@ -53,6 +53,15 @@ The UN News connector consumes the official news service RSS feeds for the six U
 
 This is deliberately a heuristic. It does not prove that reports refer to the same real-world event, establish corroboration, assess source independence, or automatically translate and semantically match different-language headlines. A cluster is a navigation aid for human review, not a verified event record. Event IDs are deterministic for the same set of document IDs.
 
+
+## ISO country catalog and local persistence
+
+`country_catalog.py` uses the ISO 3166-1 dataset exposed by `pycountry` to initialize country and territory profile shells. This supplies identifiers and package-provided names only; it does not assert sovereignty, resolve territorial disputes, or populate factual country research. The CLI writes these shells to a versioned JSON registry. The registry validates its schema version, preserves sourced fact metadata and can be loaded again for coverage review. JSON is a simple local persistence format; concurrent writers, remote synchronization, database migrations, and automated source refresh are not implemented.
+
+## International public-source directory
+
+`international_sources.py` registers a curated starting set of international institutional and research-data portals. Registry entries describe publisher, landing URL, evidence type, and broad research domains. They are discovery metadata, not harvested source documents, and do not imply that a portal has comprehensive coverage for a given jurisdiction. National official-source discovery and source-specific connectors are separate roadmap items.
+
 ## Evidence model
 
 The core distinguishes primary sources, official statements, academic research, journalism, expert analysis, AI hypotheses, and unknown material. These labels describe evidence type, not an automatic truth score. A government source is authoritative for what that government published, but not necessarily neutral or independently verified.
