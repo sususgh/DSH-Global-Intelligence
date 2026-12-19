@@ -69,6 +69,32 @@ The default registry is written to `data/country_profiles.json`. Use `--output` 
 
 The curated international source directory includes UNdata, World Bank Open Data, WHO, UNESCO, ILO, OECD, UNHCR, the UN Treaty Collection, WIPO, and OpenAlex. These are starting points for research, not a complete list of national government portals and not evidence that every source covers every country or topic. Verify jurisdiction, source scope, date, methodology, and reuse terms before using material.
 
+
+## National portals, change monitoring, and country comparison
+
+The initial national portal directory is intentionally curated and incomplete. List entries with:
+
+```bash
+dsh-gi portals-list
+dsh-gi portals-list --country DE
+```
+
+Check a public RSS/Atom feed for new or removed entries and persist its snapshot locally:
+
+```bash
+dsh-gi monitor-feed "https://example.gov/news/rss.xml"
+```
+
+The monitor performs one poll per invocation. Run it periodically using an operating-system scheduler or automation service to create recurring monitoring. It stores feed item identifiers, titles, links, publication dates, and a content fingerprint; it does not determine whether an announcement is legally in force or whether a report is true. Use only feeds you are permitted to access, respect their terms and rate limits, and review detected changes before treating them as facts.
+
+Compare available profile facts:
+
+```bash
+dsh-gi compare-countries DE JP
+```
+
+The comparison reports documented facts and their source IDs by section. Empty sections are labeled as coverage gaps; missing data is not interpreted as a difference between countries. This is not a scorecard or a ranking.
+
 ## Project layout
 
 ```text
