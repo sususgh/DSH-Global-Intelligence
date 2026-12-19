@@ -31,10 +31,12 @@ def test_gdelt_source_is_explicitly_journalism():
     assert Domain.NEWS in source.domains
 
 
-def test_query_adds_country_filter():
+def test_query_adds_country_and_language_filters():
     connector = GDELTNewsConnector()
-    query = connector.build_query(ResearchRequest("climate policy", countries=("de", "US")))
-    assert query == "climate policy sourcecountry:DE sourcecountry:US"
+    query = connector.build_query(
+        ResearchRequest("climate policy", countries=("Germany", "US"), languages=("English",))
+    )
+    assert query == "climate policy sourcecountry:germany sourcecountry:us sourcelang:english"
 
 
 def test_search_normalizes_articles_and_preserves_provenance():
@@ -49,6 +51,7 @@ def test_search_normalizes_articles_and_preserves_provenance():
                 "domain": "example.org",
             },
             {"url": "", "title": "invalid record"},
+            "malformed record",
         ]
     }
     connector = GDELTNewsConnector()
@@ -64,6 +67,8 @@ def test_search_normalizes_articles_and_preserves_provenance():
     assert docs[0].evidence_type == EvidenceType.JOURNALISM
     assert docs[0].published_at.isoformat() == "2026-12-19T09:00:00+00:00"
     assert docs[0].language == "German"
+    assert docs[0].country_code is None
+    assert docs[0].metadata["source_country"] == "Germany"
 
 
 def test_search_rejects_non_json_error_page():
@@ -91,3 +96,10 @@ def test_connector_limits_record_count():
 
 def test_invalid_seendate_is_unknown_not_fatal():
     assert _parse_seendate("not-a-date") is None
+
+
+def test_unrelated_domain_skips_network_call():
+    connector = GDELTNewsConnector()
+    with patch("dsh_global_intelligence.connectors.gdelt.urlopen") as mocked:
+        assert connector.search(ResearchRequest("quantum", domains=(Domain.SCIENCE,))) == []
+        mocked.assert_not_called()
