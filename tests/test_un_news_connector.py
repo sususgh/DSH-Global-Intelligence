@@ -1,11 +1,6 @@
 from unittest.mock import patch
 
-from dsh_global_intelligence.connectors.un_news import (
-    _parse_date,
-    LANGUAGES,
-    UNNewsRSSConnector,
-    un_news_source,
-)
+from dsh_global_intelligence.connectors import un_news
 from dsh_global_intelligence.models import Domain, EvidenceType, ResearchRequest
 
 
@@ -19,18 +14,18 @@ RSS = b"""<?xml version="1.0"?>
 
 
 def test_un_news_source_is_classified_as_official_institutional_news():
-    source = un_news_source()
+    source = un_news.un_news_source()
     assert source.source_id == "un-news-rss"
     assert source.source_type == EvidenceType.OFFICIAL_STATEMENT
     assert Domain.POLITICS in source.domains
 
 
 def test_language_catalog_covers_six_un_official_languages():
-    assert set(LANGUAGES) == {"en", "fr", "es", "ar", "ru", "zh"}
+    assert set(un_news.LANGUAGES) == {"en", "fr", "es", "ar", "ru", "zh"}
 
 
 def test_rss_entries_are_normalized_with_provenance():
-    connector = UNNewsRSSConnector()
+    connector = un_news.UNNewsRSSConnector()
     with patch.object(connector, "_fetch_feed", return_value=RSS):
         docs = connector.search(ResearchRequest("climate resilience", languages=("English",)))
     assert len(docs) == 1
@@ -43,27 +38,27 @@ def test_rss_entries_are_normalized_with_provenance():
 
 
 def test_query_filters_feed_items_locally():
-    connector = UNNewsRSSConnector()
+    connector = un_news.UNNewsRSSConnector()
     with patch.object(connector, "_fetch_feed", return_value=RSS):
         assert connector.search(ResearchRequest("space telescope", languages=("en",))) == []
 
 
 def test_country_filter_is_not_misrepresented_as_supported():
-    connector = UNNewsRSSConnector()
+    connector = un_news.UNNewsRSSConnector()
     with patch.object(connector, "_fetch_feed") as fetch:
         assert connector.search(ResearchRequest("climate", countries=("Germany",))) == []
         fetch.assert_not_called()
 
 
 def test_unrelated_domain_skips_feed_fetch():
-    connector = UNNewsRSSConnector()
+    connector = un_news.UNNewsRSSConnector()
     with patch.object(connector, "_fetch_feed") as fetch:
         assert connector.search(ResearchRequest("climate", domains=(Domain.SCIENCE,))) == []
         fetch.assert_not_called()
 
 
 def test_malformed_xml_is_reported():
-    connector = UNNewsRSSConnector()
+    connector = un_news.UNNewsRSSConnector()
     with patch.object(connector, "_fetch_feed", return_value=b"<rss><broken>"):
         try:
             connector.search(ResearchRequest("climate", languages=("en",)))
@@ -74,4 +69,4 @@ def test_malformed_xml_is_reported():
 
 
 def test_date_parser_handles_invalid_values():
-    assert _parse_date("not a date") is None
+    assert un_news._parse_date("not a date") is None
