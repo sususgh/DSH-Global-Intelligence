@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from dsh_global_intelligence.events import canonicalize_url, cluster_documents, deduplicate_documents
+from dsh_global_intelligence.events import (\n    canonicalize_url,\n    cluster_documents,\n    deduplicate_documents,\n)
 from dsh_global_intelligence.models import Domain, EvidenceType, ResearchDocument
 
 
