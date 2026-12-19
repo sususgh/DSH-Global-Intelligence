@@ -93,6 +93,10 @@ class CountryProfile:
         ids = [fact.fact_id for fact in self.facts]
         if len(ids) != len(set(ids)):
             raise ValueError("fact_id values must be unique within a country profile")
+        populated_sections = {fact.section for fact in self.facts}
+        self.missing_sections = [
+            section for section in self.missing_sections if section not in populated_sections
+        ]
 
     def facts_for(self, section: ProfileSection) -> list[ProfileFact]:
         return [fact for fact in self.facts if fact.section == section]
