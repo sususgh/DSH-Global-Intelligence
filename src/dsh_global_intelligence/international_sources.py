@@ -4,8 +4,8 @@ URLs point to institutional landing pages, not guarantees of country-level cover
 Check each source's scope, publication date, methodology, and reuse terms.
 """
 
-from .models import Domain, EvidenceType, Source
 from .sources import SourceRegistry
+from .models import Domain, EvidenceType, Source
 
 
 INTERNATIONAL_SOURCES = (
