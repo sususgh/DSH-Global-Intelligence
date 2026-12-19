@@ -130,7 +130,7 @@ class CountryProfileRegistry:
         populated = {fact.section for fact in profile.facts}
         return {
             "sections_with_facts": len(populated),
-            "sections_missing": len(set(ProfileSection) - populated),
+            "sections_missing": len(profile.missing_sections),
             "facts": len(profile.facts),
             "facts_without_sources": sum(not fact.source_document_ids for fact in profile.facts),
         }
