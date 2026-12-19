@@ -1,10 +1,14 @@
 """Command-line interface for DSH Global Intelligence."""
 
 import argparse
+from pathlib import Path
 
 from .connectors.gdelt import GDELTNewsConnector
 from .connectors.un_news import UNNewsRSSConnector
+from .country_catalog import initialize_country_registry
+from .country_profiles import CountryProfileRegistry
 from .events import cluster_documents, render_event_timelines
+from .international_sources import build_international_source_registry
 from .models import Domain, EvidenceType, ResearchClaim, ResearchRequest, ResearchResult
 from .reports import render_markdown_report
 from .research import ResearchEngine
@@ -32,30 +36,77 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="dsh-gi", description="DSH Global Intelligence")
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("demo", help="Render an offline demonstration report")
+
     news_parser = subparsers.add_parser(
         "news-search", help="Search GDELT media coverage and official UN News feeds"
     )
     news_parser.add_argument("query", help="Search terms or a quoted phrase")
-    news_parser.add_argument(
-        "--country", action="append", default=[],
-        help="Country name or GDELT FIPS code; repeatable",
-    )
-    news_parser.add_argument(
-        "--language", action="append", default=[],
-        help="Language name or code; repeatable",
-    )
-    news_parser.add_argument(
-        "--timespan", default="7d", help="GDELT look-back window, e.g. 24h, 7d, 2w"
-    )
+    news_parser.add_argument("--country", action="append", default=[],
+                             help="Country name or GDELT FIPS code; repeatable")
+    news_parser.add_argument("--language", action="append", default=[],
+                             help="Language name or code; repeatable")
+    news_parser.add_argument("--timespan", default="7d",
+                             help="GDELT look-back window, e.g. 24h, 7d, 2w")
     news_parser.add_argument("--limit", type=int, default=50, help="GDELT articles (1-250)")
-    news_parser.add_argument(
-        "--events", action="store_true",
-        help="Group similar reports into tentative event timelines",
+    news_parser.add_argument("--events", action="store_true",
+                             help="Group similar reports into tentative event timelines")
+
+    init_parser = subparsers.add_parser(
+        "countries-init", help="Initialize empty country/territory profile shells from ISO 3166-1"
     )
+    init_parser.add_argument("--output", default="data/country_profiles.json",
+                             help="JSON registry path")
+    init_parser.add_argument("--force", action="store_true",
+                             help="Explicitly replace an existing registry file")
+
+    show_parser = subparsers.add_parser("country-show", help="Show a country profile")
+    show_parser.add_argument("code", help="ISO 3166-1 alpha-2 code")
+    show_parser.add_argument("--file", default="data/country_profiles.json")
+
+    coverage_parser = subparsers.add_parser("country-coverage",
+                                            help="Show country profile coverage")
+    coverage_parser.add_argument("--code", help="One ISO alpha-2 code; omit to list all")
+    coverage_parser.add_argument("--file", default="data/country_profiles.json")
+
+    subparsers.add_parser("sources-list", help="List curated international public-source entries")
 
     args = parser.parse_args()
     if args.command == "demo":
         print(render_markdown_report(build_demo_result()))
+        return
+    if args.command == "countries-init":
+        target = Path(args.output)
+        if target.exists() and not args.force:
+            parser.error(f"{target} already exists; pass --force to replace it")
+        registry = initialize_country_registry()
+        registry.save(target)
+        print(f"Initialized {len(registry.list_all())} ISO country/territory profiles: {target}")
+        print("These are empty profile shells, not researched country facts.")
+        return
+    if args.command in {"country-show", "country-coverage"}:
+        registry = CountryProfileRegistry.load(args.file)
+        if args.command == "country-show":
+            profile = registry.get(args.code)
+            if profile is None:
+                parser.error(f"country profile not found: {args.code}")
+            print(f"# {profile.country_name} ({profile.country_code})")
+            print(f"Official name: {profile.official_name or 'Not recorded'}")
+            print(f"Facts: {len(profile.facts)}")
+            print("Missing sections: " + ", ".join(s.value for s in profile.missing_sections))
+            for fact in profile.facts:
+                print(f"- [{fact.section.value}] {fact.statement} (sources: "
+                      f"{', '.join(fact.source_document_ids)})")
+        elif args.code:
+            print(registry.coverage(args.code))
+        else:
+            for profile in registry.list_all():
+                counts = registry.coverage(profile.country_code)
+                print(f"{profile.country_code} | {profile.country_name} | "
+                      f"{counts['facts']} facts | {counts['sections_missing']} sections missing")
+        return
+    if args.command == "sources-list":
+        for source in build_international_source_registry().list_all():
+            print(f"{source.source_id} | {source.name} | {source.url}")
         return
 
     engine = ResearchEngine([
