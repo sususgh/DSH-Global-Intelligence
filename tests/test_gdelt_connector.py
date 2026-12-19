@@ -2,8 +2,8 @@ import json
 from unittest.mock import patch
 
 from dsh_global_intelligence.connectors.gdelt import (
-    GDELTNewsConnector,
     SOURCE_ID,
+    GDELTNewsConnector,
     _parse_seendate,
     gdelt_source,
 )
