@@ -19,6 +19,9 @@ class Domain(StrEnum):
     DEFENSE_SECURITY = "defense_security"
     NEWS = "news"
     INTERNATIONAL_EVENTS = "international_events"
+    POLICY = "policy"
+    CULTURE = "culture"
+    CUSTOMS = "customs"
 
 
 class EvidenceType(StrEnum):
