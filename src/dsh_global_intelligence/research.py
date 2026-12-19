@@ -22,11 +22,15 @@ class ResearchEngine:
 
     def run(self, request: ResearchRequest) -> ResearchResult:
         result = ResearchResult(request=request)
-        selected = [c for c in self.connectors if not request.domains or any(d in c.domains for d in request.domains)]
+        selected = [
+            connector
+            for connector in self.connectors
+            if not request.domains or any(domain in connector.domains for domain in request.domains)
+        ]
         for connector in selected:
             try:
                 result.documents.extend(connector.search(request))
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - isolate third-party connector failures
                 result.warnings.append(f"Connector {connector.name} failed: {exc}")
         if not selected:
             result.warnings.append("No connector is configured for the requested research scope.")
