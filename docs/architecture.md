@@ -12,6 +12,12 @@ DSH-GI has a domain-neutral core and independently replaceable connectors.
 - **Event clustering:** canonical URL deduplication and conservative title-similarity grouping into tentative timelines.
 - **Connectors:** adapters for national and international public data sources.
 
+## Country profiles
+
+`country_profiles.py` defines a structured country profile and an in-memory registry. A profile uses an ISO 3166-1 alpha-2 country key and stores individually sourced facts rather than treating descriptive prose as timeless truth. Each fact requires at least one source document ID and can include a section, status (current, historical, proposed, disputed, or under review), validity interval, observation time, region, community, language, perspective, and caveats. The profile tracks sections with missing coverage, and the registry exposes basic coverage counts. The current registry is in-memory only; persistent storage, ISO registry validation, source-document resolution, and country-by-country data population remain future work.
+
+For culture and customs, country-level profiles are only an index. Facts should be scoped to relevant regions and self-described communities where possible, and should record source perspective and date. Never infer that a practice is universal across a country from one report.
+
 ## Research-domain taxonomy
 
 The core uses distinct first-class domains:
