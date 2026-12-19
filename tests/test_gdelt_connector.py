@@ -1,0 +1,93 @@
+import json
+from unittest.mock import patch
+
+from dsh_global_intelligence.connectors.gdelt import (
+    GDELTNewsConnector,
+    SOURCE_ID,
+    _parse_seendate,
+    gdelt_source,
+)
+from dsh_global_intelligence.models import Domain, EvidenceType, ResearchRequest
+
+
+class FakeResponse:
+    def __init__(self, payload: str):
+        self.payload = payload
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def read(self):
+        return self.payload.encode("utf-8")
+
+
+def test_gdelt_source_is_explicitly_journalism():
+    source = gdelt_source()
+    assert source.source_id == SOURCE_ID
+    assert source.source_type == EvidenceType.JOURNALISM
+    assert Domain.NEWS in source.domains
+
+
+def test_query_adds_country_filter():
+    connector = GDELTNewsConnector()
+    query = connector.build_query(ResearchRequest("climate policy", countries=("de", "US")))
+    assert query == "climate policy sourcecountry:DE sourcecountry:US"
+
+
+def test_search_normalizes_articles_and_preserves_provenance():
+    payload = {
+        "articles": [
+            {
+                "url": "https://example.org/story",
+                "title": "Example headline",
+                "seendate": "20261219T090000Z",
+                "sourcecountry": "Germany",
+                "language": "German",
+                "domain": "example.org",
+            },
+            {"url": "", "title": "invalid record"},
+        ]
+    }
+    connector = GDELTNewsConnector()
+    with patch(
+        "dsh_global_intelligence.connectors.gdelt.urlopen",
+        return_value=FakeResponse(json.dumps(payload)),
+    ):
+        docs = connector.search(ResearchRequest("example", domains=(Domain.NEWS,)))
+
+    assert len(docs) == 1
+    assert docs[0].title == "Example headline"
+    assert docs[0].source_id == SOURCE_ID
+    assert docs[0].evidence_type == EvidenceType.JOURNALISM
+    assert docs[0].published_at.isoformat() == "2026-12-19T09:00:00+00:00"
+    assert docs[0].language == "German"
+
+
+def test_search_rejects_non_json_error_page():
+    connector = GDELTNewsConnector()
+    with patch(
+        "dsh_global_intelligence.connectors.gdelt.urlopen",
+        return_value=FakeResponse("GDELT query error"),
+    ):
+        try:
+            connector.search(ResearchRequest("test"))
+        except RuntimeError as exc:
+            assert "non-JSON" in str(exc)
+        else:
+            raise AssertionError("invalid response should fail")
+
+
+def test_connector_limits_record_count():
+    try:
+        GDELTNewsConnector(max_records=251)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("record limit must be enforced")
+
+
+def test_invalid_seendate_is_unknown_not_fatal():
+    assert _parse_seendate("not-a-date") is None
