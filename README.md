@@ -50,13 +50,14 @@ The demo uses local synthetic data and requires no API key or network access. Th
 - **UN News RSS:** official United Nations news feeds in the six UN official languages (English, French, Spanish, Arabic, Russian, and Chinese). Items are classified as official institutional publications, not independent verification. Country filtering is not supported by these global feeds.
 - **Tentative event clustering:** canonical URL deduplication, conservative headline similarity grouping, publication timelines, and country/language summaries. This is a reporting-cluster heuristic, not event verification. Headlines in different languages are not automatically recognized as translations.
 
-Policy, culture, and customs are now first-class research domains in the core taxonomy. Dedicated source connectors and structured country/community profiles remain roadmap work; their presence in the taxonomy does not imply global coverage is already available.
+Policy, culture, and customs are first-class research domains. The country-profile schema is implemented as a provenance-aware framework: each fact requires source document IDs and can record status, validity dates, region, community, language, perspective, and caveats. The registry tracks missing sections and coverage counts. This is a data model, not a pre-populated global country database; country facts must be added from reviewed sources.
 
 ## Project layout
 
 ```text
 src/dsh_global_intelligence/
   models.py       Shared research models and domain taxonomy
+  country_profiles.py  Sourced country-profile schema and coverage registry
   sources.py      Source registry
   citations.py    Citation validation
   events.py       News deduplication and tentative event timelines
