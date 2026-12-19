@@ -32,10 +32,15 @@ python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 python -m pip install -e ".[dev]"
 dsh-gi demo
+dsh-gi news-search "climate policy" --timespan 7d --limit 25
 pytest
 ```
 
-The demo uses local synthetic data and requires no API key or network access.
+The demo uses local synthetic data and requires no API key or network access. The news-search command uses the public GDELT DOC 2.0 API and therefore requires internet access. GDELT source-country filters accept country names or two-character FIPS codes (not necessarily ISO alpha-2 codes).
+
+## Current integrations
+
+- **GDELT DOC 2.0:** recent multilingual news article discovery. Results preserve article URL, title, observed publication timestamp, source language, source-country label, publisher domain, and image metadata. The connector does not claim that articles are true or independent corroboration.
 
 ## Project layout
 
@@ -45,9 +50,9 @@ src/dsh_global_intelligence/
   sources.py      Source registry
   citations.py    Claim-to-source traceability checks
   research.py     Pluggable research orchestration
-  reports.py      Markdown report generation
-  cli.py          Local demo command
-  connectors/     Future domain and country adapters
+  reports.py      Markdown research reports
+  cli.py          Local demo and news-search commands
+  connectors/     Domain and country data adapters
 tests/
 docs/
 ```
