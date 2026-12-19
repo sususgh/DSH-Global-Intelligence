@@ -62,6 +62,18 @@ This is deliberately a heuristic. It does not prove that reports refer to the sa
 
 `international_sources.py` registers a curated starting set of international institutional and research-data portals. Registry entries describe publisher, landing URL, evidence type, and broad research domains. They are discovery metadata, not harvested source documents, and do not imply that a portal has comprehensive coverage for a given jurisdiction. National official-source discovery and source-specific connectors are separate roadmap items.
 
+
+## National portal directory
+
+`official_portals.py` provides a small manually curated directory of national government and public-institution landing pages. Entries identify country, institution, scope, language, and URL. The seed catalog currently covers selected institutions in a limited set of countries; it is not exhaustive and does not discover every ministry, parliament, court, or local authority. New entries require ownership and jurisdiction review.
+
+## Feed change monitoring
+
+`monitoring.py` parses RSS 2.0 and Atom feeds, stores a local JSON snapshot, and detects newly observed or removed feed item IDs. Each CLI invocation performs one poll. Recurring operation must be scheduled externally (for example, Windows Task Scheduler or cron). Feed changes are leads for human review, not verification of the underlying announcement, legal status, or factual claims. The current implementation does not fetch arbitrary web pages, crawl portals, or infer legal amendments.
+
+## Country comparison
+
+`comparison.py` compares sourced profile facts by shared taxonomy section and preserves source-document IDs. Empty sections remain explicit coverage gaps. The renderer avoids treating absence of collected data as evidence that a country lacks a policy, institution, or cultural practice. It does not generate rankings or normative scores.
 ## Evidence model
 
 The core distinguishes primary sources, official statements, academic research, journalism, expert analysis, AI hypotheses, and unknown material. These labels describe evidence type, not an automatic truth score. A government source is authoritative for what that government published, but not necessarily neutral or independently verified.
