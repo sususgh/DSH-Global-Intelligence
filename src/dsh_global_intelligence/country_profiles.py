@@ -143,7 +143,7 @@ class CountryProfileRegistry:
         return target
 
     @classmethod
-    def load(cls, path: str | Path) -> "CountryProfileRegistry":
+    def load(cls, path: str | Path) -> CountryProfileRegistry:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
         if payload.get("schema_version") != 1:
             raise ValueError("unsupported country profile schema_version")
