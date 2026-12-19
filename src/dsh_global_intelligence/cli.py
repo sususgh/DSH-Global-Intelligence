@@ -3,14 +3,14 @@
 import argparse
 from pathlib import Path
 
+from .comparison import compare_profiles, render_comparison_markdown
 from .connectors.gdelt import GDELTNewsConnector
 from .connectors.un_news import UNNewsRSSConnector
 from .country_catalog import initialize_country_registry
 from .country_profiles import CountryProfileRegistry
-from .comparison import compare_profiles, render_comparison_markdown
+from .events import cluster_documents, render_event_timelines
 from .monitoring import FeedMonitor
 from .official_portals import list_portals, portals_for_country
-from .events import cluster_documents, render_event_timelines
 from .international_sources import build_international_source_registry
 from .models import Domain, EvidenceType, ResearchClaim, ResearchRequest, ResearchResult
 from .reports import render_markdown_report
