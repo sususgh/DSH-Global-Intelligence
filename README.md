@@ -1,26 +1,32 @@
 # DSH Global Intelligence
 
-**DSH-GI** is an open, modular research platform for public information across law, science, politics, defense and security, global news, and international events.
+**DSH-GI** is an open, modular research platform for public information across law, science, politics, public policy, defense and security, global news, international events, culture, and social customs.
 
-> Status: early development. This repository provides the engineering foundation and extension interfaces; it is not a complete global legal or news database.
+> Status: early development. This repository provides the engineering foundation and extension interfaces; it is not a complete global database.
 
 ## Principles
 
 - Source-first provenance for every sourced claim.
-- Country, region, and legal-jurisdiction awareness.
-- Separate publication time, event time, and retrieval time.
-- Clearly distinguish primary sources, official statements, journalism, academic research, expert analysis, and AI hypotheses.
-- Preserve original-language material alongside translations.
-- Respect source terms, privacy, copyright, and applicable law.
+- Country, region, community, and legal-jurisdiction awareness.
+- Separate publication time, event time, effective date, and retrieval time.
+- Clearly distinguish primary sources, official statements, journalism, academic research, expert analysis, oral-history/ethnographic material, and AI hypotheses.
+- Preserve original-language material alongside translations and transliterations.
+- Respect source terms, privacy, copyright, cultural protocols, and applicable law.
+- Avoid treating a country, ethnicity, religion, or community as culturally uniform.
 
-## Scope
+## Research domains
 
-1. Global legal research: legislation, constitutions, regulations, treaties, and court decisions.
-2. Science research: papers, datasets, methods, and findings across disciplines.
-3. Political research: institutions, public policy, elections, diplomacy, and international relations.
-4. Defense and security research: public policy, budgets, organizations, history, arms control, and conflict analysis. This is for research and public-interest understanding, not operational attack guidance.
-5. Global news and international-event monitoring.
-6. Cited research synthesis and report generation.
+1. **Law:** constitutions, legislation, regulations, treaties, court decisions, and legal institutions.
+2. **Science:** scholarly papers, datasets, methods, clinical/public-health research, and scientific findings.
+3. **Politics:** political institutions, elections, parties, diplomacy, international relations, and governance.
+4. **Public policy:** education, health, housing, migration, labor, taxation, welfare, environment, energy, industry, digital policy, implementation, and evaluation. Policy is tracked separately from politics and law so proposals, adopted policies, implementation, and outcomes are not conflated.
+5. **Defense and security:** public policy, budgets, organizations, history, arms control, and conflict analysis. This is for research and public-interest understanding, not operational attack guidance.
+6. **News and international events:** multilingual reporting, event monitoring, and historical timelines.
+7. **Culture:** history, languages, literature, arts, music, architecture, heritage, museums, and contemporary cultural life.
+8. **Customs and traditions:** everyday etiquette, festivals, foodways, clothing, family and life-cycle customs, ceremonies, and regional/community traditions.
+9. **Cited research synthesis:** reports with traceable sources, uncertainty, and limitations.
+
+Culture and customs must be recorded with context: country is not a proxy for ethnicity or community; customs vary by region, generation, religion, class, urban/rural setting, and individual. Distinguish documented practice, historical description, official heritage recognition, and living community perspectives.
 
 ## Quick start
 
@@ -33,11 +39,10 @@ python -m venv .venv
 python -m pip install -e ".[dev]"
 dsh-gi demo
 dsh-gi news-search "climate policy" --timespan 7d --limit 25 --events
-dsh-gi news-search "public health" --language Chinese --language English --events
 pytest
 ```
 
-The demo uses local synthetic data and requires no API key or network access. The news-search command uses the public GDELT DOC 2.0 API and therefore requires internet access. GDELT source-country filters accept country names or two-character FIPS codes (not necessarily ISO alpha-2 codes).
+The demo uses local synthetic data and requires no API key or network access. The news-search command uses the public GDELT DOC 2.0 API and UN News RSS feeds and therefore requires internet access. GDELT source-country filters accept country names or two-character FIPS codes (not necessarily ISO alpha-2 codes).
 
 ## Current integrations
 
@@ -45,11 +50,13 @@ The demo uses local synthetic data and requires no API key or network access. Th
 - **UN News RSS:** official United Nations news feeds in the six UN official languages (English, French, Spanish, Arabic, Russian, and Chinese). Items are classified as official institutional publications, not independent verification. Country filtering is not supported by these global feeds.
 - **Tentative event clustering:** canonical URL deduplication, conservative headline similarity grouping, publication timelines, and country/language summaries. This is a reporting-cluster heuristic, not event verification. Headlines in different languages are not automatically recognized as translations.
 
+Policy, culture, and customs are now first-class research domains in the core taxonomy. Dedicated source connectors and structured country/community profiles remain roadmap work; their presence in the taxonomy does not imply global coverage is already available.
+
 ## Project layout
 
 ```text
 src/dsh_global_intelligence/
-  models.py       Shared research and provenance models
+  models.py       Shared research models and domain taxonomy
   sources.py      Source registry
   citations.py    Citation validation
   events.py       News deduplication and tentative event timelines
@@ -63,7 +70,9 @@ docs/
 
 ## Data-source strategy
 
-Prioritize primary public sources: national legislation portals, courts, statistical agencies, government departments, international organizations, universities, and open scholarly repositories. Examples include the United Nations, WHO, World Bank, WIPO, and national public institutions. Each source must be assessed individually; registry inclusion is not an endorsement of every statement it publishes.
+Prioritize primary public sources: national legislation portals, official policy documents, parliamentary records, statistical agencies, government departments, international organizations, universities, open scholarly repositories, national museums and archives, and community-led cultural heritage institutions. Candidate international sources include the UN system, WHO, UNESCO, ILO, OECD, World Bank, WIPO, and national public institutions. Each source must be assessed individually; registry inclusion is not an endorsement of every statement it publishes.
+
+For culture and customs, use community-led and locally authored sources wherever possible. Record source perspective, collection method, location, date, and whether a practice is historical, contemporary, widespread, localized, contested, or changing. Do not infer a universal custom from one anecdote.
 
 ## Configuration and development
 
