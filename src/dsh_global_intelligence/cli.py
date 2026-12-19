@@ -7,6 +7,9 @@ from .connectors.gdelt import GDELTNewsConnector
 from .connectors.un_news import UNNewsRSSConnector
 from .country_catalog import initialize_country_registry
 from .country_profiles import CountryProfileRegistry
+from .comparison import compare_profiles, render_comparison_markdown
+from .monitoring import FeedMonitor
+from .official_portals import list_portals, portals_for_country
 from .events import cluster_documents, render_event_timelines
 from .international_sources import build_international_source_registry
 from .models import Domain, EvidenceType, ResearchClaim, ResearchRequest, ResearchResult
@@ -70,6 +73,21 @@ def main() -> None:
 
     subparsers.add_parser("sources-list", help="List curated international public-source entries")
 
+    portal_parser = subparsers.add_parser("portals-list", help="List curated national official portals")
+    portal_parser.add_argument("--country", help="Filter by ISO alpha-2 country code")
+
+    compare_parser = subparsers.add_parser("compare-countries",
+                                           help="Compare sourced facts in two country profiles")
+    compare_parser.add_argument("left", help="First ISO alpha-2 country code")
+    compare_parser.add_argument("right", help="Second ISO alpha-2 country code")
+    compare_parser.add_argument("--file", default="data/country_profiles.json")
+
+    monitor_parser = subparsers.add_parser("monitor-feed",
+                                           help="Check one public RSS/Atom feed for changes")
+    monitor_parser.add_argument("url", help="RSS or Atom feed URL")
+    monitor_parser.add_argument("--state", default="data/feed_monitor_state.json",
+                                help="Local feed snapshot state file")
+
     args = parser.parse_args()
     if args.command == "demo":
         print(render_markdown_report(build_demo_result()))
@@ -103,6 +121,30 @@ def main() -> None:
                 counts = registry.coverage(profile.country_code)
                 print(f"{profile.country_code} | {profile.country_name} | "
                       f"{counts['facts']} facts | {counts['sections_missing']} sections missing")
+        return
+    if args.command == "portals-list":
+        portals = portals_for_country(args.country) if args.country else list_portals()
+        for portal in portals:
+            print(f"{portal.country_code} | {portal.name} | {portal.url} | {portal.scope}")
+        if not portals:
+            print("No curated portal entries for this country yet.")
+        return
+    if args.command == "compare-countries":
+        registry = CountryProfileRegistry.load(args.file)
+        left = registry.get(args.left)
+        right = registry.get(args.right)
+        if left is None or right is None:
+            parser.error("both country profiles must exist; initialize the catalog first")
+        print(render_comparison_markdown(compare_profiles(left, right)))
+        return
+    if args.command == "monitor-feed":
+        change = FeedMonitor(args.state).check(args.url)
+        print(f"Feed changed: {change.changed}")
+        print(f"New items: {len(change.added_items)}")
+        for item in change.added_items:
+            print(f"- {item.title} | {item.url} | {item.published or 'date not supplied'}")
+        print(f"Removed item IDs: {len(change.removed_item_ids)}")
+        print(f"Snapshot: {args.state}")
         return
     if args.command == "sources-list":
         for source in build_international_source_registry().list_all():
