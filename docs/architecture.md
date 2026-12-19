@@ -20,6 +20,10 @@ GDELT's source-country operator accepts country names without spaces or two-char
 
 The API may throttle requests. The connector surfaces HTTP/network failures through the research engine's warning channel; callers should cache results and avoid rapid repeated requests. An article is a reported item, not proof of its claims.
 
+## Official-source connector: UN News RSS
+
+The UN News connector consumes the official news service RSS feeds for the six UN official languages. It preserves feed language, publication time, article URL, summary, and the institutional publisher identity. Items are classified as official institutional publications. This is not an independent corroboration of UN statements. The feeds are global-language feeds and do not provide country-level filtering; a country-filtered CLI query therefore relies on GDELT.
+
 ## Event clustering and timelines
 
 `events.py` first canonicalizes URLs to remove fragments and common tracking parameters, then groups reports with sufficiently similar normalized headline tokens. Publication times constrain grouping to a configurable window. Each cluster retains its source documents, country and language labels, and a publication-time-sorted timeline.
@@ -42,12 +46,13 @@ A connector implements `name`, `domains`, and `search(request)`. It should use p
 
 1. Core models, registry, citation checks, report renderer, and offline demo.
 2. GDELT news connector and repeatable CLI search. (Implemented in early form.)
-3. News deduplication and tentative event timelines. (Implemented in heuristic form.)
-4. Additional independent news sources and source-independence assessment.
-5. Legal connectors by jurisdiction, prioritizing official gazettes and court portals.
-6. Scholarly metadata and open research connectors.
-7. Political and defense/security public-policy sources.
-8. Optional LLM synthesis behind explicit configuration and citation validation.
-9. DSH plugin integration, packaging, security review, and release automation.
+3. Official UN News RSS connector across six official languages. (Implemented.)
+4. News deduplication and tentative event timelines. (Implemented in heuristic form.)
+5. Additional independent news sources and source-independence assessment.
+6. Legal connectors by jurisdiction, prioritizing official gazettes and court portals.
+7. Scholarly metadata and open research connectors.
+8. Political and defense/security public-policy sources.
+9. Optional LLM synthesis behind explicit configuration and citation validation.
+10. DSH plugin integration, packaging, security review, and release automation.
 
 This roadmap is a plan, not a claim that integrations already exist.
