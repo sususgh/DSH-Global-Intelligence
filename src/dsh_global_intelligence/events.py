@@ -18,8 +18,7 @@ def canonicalize_url(url: str) -> str:
     """Remove fragments and common tracking parameters for URL deduplication."""
     parts = urlsplit(url.strip())
     host = (parts.hostname or "").lower()
-    if host.startswith("www."):
-        host = host[4:]
+    host = host.removeprefix("www.")
     port = f":{parts.port}" if parts.port and parts.port not in (80, 443) else ""
     query = urlencode(sorted(
         (key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True)
