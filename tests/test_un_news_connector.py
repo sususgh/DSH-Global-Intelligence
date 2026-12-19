@@ -1,9 +1,9 @@
 from unittest.mock import patch
 
 from dsh_global_intelligence.connectors.un_news import (
+    _parse_date,
     LANGUAGES,
     UNNewsRSSConnector,
-    _parse_date,
     un_news_source,
 )
 from dsh_global_intelligence.models import Domain, EvidenceType, ResearchRequest
