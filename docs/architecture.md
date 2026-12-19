@@ -9,7 +9,15 @@ DSH-GI has a domain-neutral core and independently replaceable connectors.
 - **Citation validation:** checks that claims point to retrieved documents and registered sources.
 - **Research engine:** invokes connectors selected by domain and isolates connector failures.
 - **Report renderer:** produces Markdown while retaining evidence labels, source links, dates, and caveats.
-- **Connectors:** future adapters for national and international public data sources.
+- **Connectors:** adapters for national and international public data sources.
+
+## Current live connector: GDELT DOC 2.0
+
+The first live integration searches GDELT's public DOC 2.0 article-list endpoint. It returns news documents with canonical article URLs, titles, publication timestamps, language labels, source-country labels, and publisher-domain metadata. The connector defaults to a rolling seven-day window and a conservative result limit.
+
+GDELT's source-country operator accepts country names without spaces or two-character FIPS codes. Do not assume those codes are interchangeable with ISO-3166 alpha-2 codes. Language filters use GDELT language names or supported language codes.
+
+The API may throttle requests. The connector surfaces HTTP/network failures through the research engine's warning channel; callers should cache results and avoid rapid repeated requests. An article is a reported item, not proof of its claims.
 
 ## Evidence model
 
@@ -26,8 +34,8 @@ A connector implements `name`, `domains`, and `search(request)`. It should use p
 ## Roadmap
 
 1. Core models, registry, citation checks, report renderer, and offline demo.
-2. Connector SDK, source catalog, and multilingual normalization.
-3. News and international-event connectors with deduplication and event timelines.
+2. GDELT news connector and repeatable CLI search. (Implemented in early form.)
+3. News deduplication, event timelines, caching, and additional independent sources.
 4. Legal connectors by jurisdiction, prioritizing official gazettes and court portals.
 5. Scholarly metadata and open research connectors.
 6. Political and defense/security public-policy sources.
