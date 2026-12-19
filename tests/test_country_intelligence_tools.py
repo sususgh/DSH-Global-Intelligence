@@ -66,3 +66,11 @@ def test_country_comparison_keeps_missing_data_explicit():
     rendered = render_comparison_markdown(result)
     assert "Missing data is not evidence of absence" in rendered
     assert "coverage gap" in rendered
+
+
+def test_feed_monitor_rejects_non_http_urls(tmp_path):
+    import pytest
+    from dsh_global_intelligence.monitoring import fetch_feed
+
+    with pytest.raises(ValueError, match="HTTP or HTTPS"):
+        fetch_feed("file:///etc/passwd")
