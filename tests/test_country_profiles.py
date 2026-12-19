@@ -136,3 +136,12 @@ def test_registry_load_rejects_unknown_schema_version(tmp_path):
         assert "schema_version" in str(exc)
     else:
         raise AssertionError("unknown schema version should fail")
+
+
+def test_existing_facts_are_removed_from_missing_section_coverage():
+    profile = CountryProfile(
+        country_code="DE",
+        country_name="Germany",
+        facts=[make_fact()],
+    )
+    assert ProfileSection.CONSTITUTION_AND_LAW not in profile.missing_sections
