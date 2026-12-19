@@ -4,13 +4,30 @@
 
 DSH-GI has a domain-neutral core and independently replaceable connectors.
 
-- **Models:** normalized sources, documents, claims, requests, and results.
+- **Models:** normalized sources, documents, claims, requests, results, and research-domain taxonomy.
 - **Source registry:** identity and descriptive metadata for each source.
 - **Citation validation:** checks that claims point to retrieved documents and registered sources.
 - **Research engine:** invokes connectors selected by domain and isolates connector failures.
 - **Report renderer:** produces Markdown while retaining evidence labels, source links, dates, and caveats.
 - **Event clustering:** canonical URL deduplication and conservative title-similarity grouping into tentative timelines.
 - **Connectors:** adapters for national and international public data sources.
+
+## Research-domain taxonomy
+
+The core uses distinct first-class domains:
+
+- `LAW`: constitutions, legislation, regulations, treaties, and court decisions.
+- `SCIENCE`: research literature, datasets, methods, and scientific findings.
+- `POLITICS`: institutions, elections, diplomacy, political parties, and international relations.
+- `POLICY`: public-policy design, adoption, implementation, and evaluation across education, health, migration, labor, taxation, welfare, environment, energy, industry, and digital governance. Policy is distinct from political activity and binding law.
+- `DEFENSE_SECURITY`: public defense/security policy, budgets, institutions, history, arms control, and conflict analysis.
+- `NEWS` and `INTERNATIONAL_EVENTS`: media reporting and event-monitoring workflows.
+- `CULTURE`: languages, literature, arts, music, architecture, history, heritage, and contemporary cultural life.
+- `CUSTOMS`: social etiquette, festivals, foodways, clothing, family and life-cycle practices, ceremonies, and local traditions.
+
+A country is not a homogeneous cultural unit. Cultural/customs records should support subnational location and self-described community context, time period, generation, source perspective, and variation. Separate observed/documented practice from a generalization; avoid turning a single source into a universal claim. Sensitive community knowledge, sacred knowledge, and restricted cultural materials must not be collected or republished without appropriate permission and context.
+
+Policy records should distinguish proposals, enacted/adopted policy, effective dates, implementation guidance, amendments, evaluations, and measured outcomes. A press announcement is evidence that an announcement was made, not proof that the policy was implemented or effective.
 
 ## Current live connector: GDELT DOC 2.0
 
@@ -34,9 +51,9 @@ This is deliberately a heuristic. It does not prove that reports refer to the sa
 
 The core distinguishes primary sources, official statements, academic research, journalism, expert analysis, AI hypotheses, and unknown material. These labels describe evidence type, not an automatic truth score. A government source is authoritative for what that government published, but not necessarily neutral or independently verified.
 
-## Time and jurisdiction
+## Time, jurisdiction, and context
 
-Documents carry publication and retrieval timestamps. Legal connectors should populate jurisdiction; news and event connectors should preserve event time in metadata where known. Original-language text should be retained when translations are added.
+Documents carry publication and retrieval timestamps. Legal connectors should populate jurisdiction; policy connectors should preserve announcement, adoption, effective, amendment, and evaluation dates where available. News and event connectors should preserve event time in metadata where known. Culture/customs records should preserve original language, location/community context, time period, source perspective, and collection method. Original-language text should be retained when translations are added.
 
 ## Connector contract
 
@@ -48,11 +65,13 @@ A connector implements `name`, `domains`, and `search(request)`. It should use p
 2. GDELT news connector and repeatable CLI search. (Implemented in early form.)
 3. Official UN News RSS connector across six official languages. (Implemented.)
 4. News deduplication and tentative event timelines. (Implemented in heuristic form.)
-5. Additional independent news sources and source-independence assessment.
-6. Legal connectors by jurisdiction, prioritizing official gazettes and court portals.
-7. Scholarly metadata and open research connectors.
-8. Political and defense/security public-policy sources.
-9. Optional LLM synthesis behind explicit configuration and citation validation.
-10. DSH plugin integration, packaging, security review, and release automation.
+5. Policy-source connectors and a structured policy lifecycle schema.
+6. Culture/customs source catalog with community-context and provenance fields.
+7. Additional independent news sources and source-independence assessment.
+8. Legal connectors by jurisdiction, prioritizing official gazettes and court portals.
+9. Scholarly metadata and open research connectors.
+10. Political and defense/security public-policy sources.
+11. Optional LLM synthesis behind explicit configuration and citation validation.
+12. DSH plugin integration, packaging, security review, and release automation.
 
 This roadmap is a plan, not a claim that integrations already exist.
