@@ -122,10 +122,10 @@ def main() -> None:
     result = engine.run(request)
     result.warnings.extend([
         "GDELT indexes media coverage; articles are leads, not independently verified facts.",
-        "UN News is an official UN publication; it is not an independent corroboration "
-        "of UN institutional statements.",
-        "UN News feeds are global-language feeds and do not support country filtering; "
-        "country-filtered searches use GDELT only.",
+        ("UN News is an official UN publication; it is not an independent corroboration "
+         "of UN institutional statements."),
+        ("UN News feeds are global-language feeds and do not support country filtering; "
+         "country-filtered searches use GDELT only."),
     ])
     print(render_markdown_report(result))
     if args.events:
