@@ -107,3 +107,32 @@ def test_fact_validity_dates_must_be_ordered():
         assert "valid_until" in str(exc)
     else:
         raise AssertionError("invalid validity range should fail")
+
+def test_country_profile_registry_json_round_trip(tmp_path):
+    profile = CountryProfile(
+        country_code="DE",
+        country_name="Germany",
+        facts=[make_fact()],
+    )
+    registry = CountryProfileRegistry()
+    registry.register(profile)
+    target = tmp_path / "profiles.json"
+    registry.save(target)
+
+    restored = CountryProfileRegistry.load(target)
+    result = restored.get("DE")
+    assert result is not None
+    assert result.country_name == "Germany"
+    assert result.facts[0].source_document_ids == ["doc-official-001"]
+    assert result.facts[0].section == ProfileSection.CONSTITUTION_AND_LAW
+
+
+def test_registry_load_rejects_unknown_schema_version(tmp_path):
+    target = tmp_path / "profiles.json"
+    target.write_text('{"schema_version": 99, "profiles": []}', encoding="utf-8")
+    try:
+        CountryProfileRegistry.load(target)
+    except ValueError as exc:
+        assert "schema_version" in str(exc)
+    else:
+        raise AssertionError("unknown schema version should fail")
