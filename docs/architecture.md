@@ -9,6 +9,7 @@ DSH-GI has a domain-neutral core and independently replaceable connectors.
 - **Citation validation:** checks that claims point to retrieved documents and registered sources.
 - **Research engine:** invokes connectors selected by domain and isolates connector failures.
 - **Report renderer:** produces Markdown while retaining evidence labels, source links, dates, and caveats.
+- **Event clustering:** canonical URL deduplication and conservative title-similarity grouping into tentative timelines.
 - **Connectors:** adapters for national and international public data sources.
 
 ## Current live connector: GDELT DOC 2.0
@@ -18,6 +19,12 @@ The first live integration searches GDELT's public DOC 2.0 article-list endpoint
 GDELT's source-country operator accepts country names without spaces or two-character FIPS codes. Do not assume those codes are interchangeable with ISO-3166 alpha-2 codes. Language filters use GDELT language names or supported language codes.
 
 The API may throttle requests. The connector surfaces HTTP/network failures through the research engine's warning channel; callers should cache results and avoid rapid repeated requests. An article is a reported item, not proof of its claims.
+
+## Event clustering and timelines
+
+`events.py` first canonicalizes URLs to remove fragments and common tracking parameters, then groups reports with sufficiently similar normalized headline tokens. Publication times constrain grouping to a configurable window. Each cluster retains its source documents, country and language labels, and a publication-time-sorted timeline.
+
+This is deliberately a heuristic. It does not prove that reports refer to the same real-world event, establish corroboration, assess source independence, or automatically translate and semantically match different-language headlines. A cluster is a navigation aid for human review, not a verified event record. Event IDs are deterministic for the same set of document IDs.
 
 ## Evidence model
 
@@ -35,11 +42,12 @@ A connector implements `name`, `domains`, and `search(request)`. It should use p
 
 1. Core models, registry, citation checks, report renderer, and offline demo.
 2. GDELT news connector and repeatable CLI search. (Implemented in early form.)
-3. News deduplication, event timelines, caching, and additional independent sources.
-4. Legal connectors by jurisdiction, prioritizing official gazettes and court portals.
-5. Scholarly metadata and open research connectors.
-6. Political and defense/security public-policy sources.
-7. Optional LLM synthesis behind explicit configuration and citation validation.
-8. DSH plugin integration, packaging, security review, and release automation.
+3. News deduplication and tentative event timelines. (Implemented in heuristic form.)
+4. Additional independent news sources and source-independence assessment.
+5. Legal connectors by jurisdiction, prioritizing official gazettes and court portals.
+6. Scholarly metadata and open research connectors.
+7. Political and defense/security public-policy sources.
+8. Optional LLM synthesis behind explicit configuration and citation validation.
+9. DSH plugin integration, packaging, security review, and release automation.
 
 This roadmap is a plan, not a claim that integrations already exist.
