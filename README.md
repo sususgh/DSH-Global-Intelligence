@@ -52,6 +52,23 @@ The demo uses local synthetic data and requires no API key or network access. Th
 
 Policy, culture, and customs are first-class research domains. The country-profile schema is implemented as a provenance-aware framework: each fact requires source document IDs and can record status, validity dates, region, community, language, perspective, and caveats. The registry tracks missing sections and coverage counts. This is a data model, not a pre-populated global country database; country facts must be added from reviewed sources.
 
+
+## Country profiles and source directory
+
+Install the project (including its ISO catalog dependency), then initialize empty country/territory profile shells:
+
+```bash
+dsh-gi countries-init
+dsh-gi country-show DE
+dsh-gi country-coverage --code DE
+dsh-gi country-coverage
+dsh-gi sources-list
+```
+
+The default registry is written to `data/country_profiles.json`. Use `--output` to choose another path. Existing files are never overwritten unless `--force` is explicitly supplied. ISO 3166-1 country/territory metadata comes from the `pycountry` package. The registry stores sourced facts as JSON and rejects unknown schema versions. It is currently a local JSON store, not a synchronized database.
+
+The curated international source directory includes UNdata, World Bank Open Data, WHO, UNESCO, ILO, OECD, UNHCR, the UN Treaty Collection, WIPO, and OpenAlex. These are starting points for research, not a complete list of national government portals and not evidence that every source covers every country or topic. Verify jurisdiction, source scope, date, methodology, and reuse terms before using material.
+
 ## Project layout
 
 ```text
