@@ -33,6 +33,7 @@ python -m venv .venv
 python -m pip install -e ".[dev]"
 dsh-gi demo
 dsh-gi news-search "climate policy" --timespan 7d --limit 25 --events
+dsh-gi news-search "public health" --language Chinese --language English --events
 pytest
 ```
 
@@ -41,6 +42,7 @@ The demo uses local synthetic data and requires no API key or network access. Th
 ## Current integrations
 
 - **GDELT DOC 2.0:** recent multilingual news article discovery. Results preserve article URL, title, observed publication timestamp, source language, source-country label, publisher domain, and image metadata. The connector does not claim that articles are true or independent corroboration.
+- **UN News RSS:** official United Nations news feeds in the six UN official languages (English, French, Spanish, Arabic, Russian, and Chinese). Items are classified as official institutional publications, not independent verification. Country filtering is not supported by these global feeds.
 - **Tentative event clustering:** canonical URL deduplication, conservative headline similarity grouping, publication timelines, and country/language summaries. This is a reporting-cluster heuristic, not event verification. Headlines in different languages are not automatically recognized as translations.
 
 ## Project layout
@@ -54,7 +56,7 @@ src/dsh_global_intelligence/
   research.py     Pluggable research orchestration
   reports.py      Markdown research reports
   cli.py          Local demo and news-search commands
-  connectors/     Domain and country data adapters
+  connectors/     GDELT and official UN News data adapters
 tests/
 docs/
 ```
