@@ -1,4 +1,4 @@
-"""DSH Global Intelligence core package.""""
+"""DSH Global Intelligence core package."""
 
 from .country_profiles import (
     CountryProfile,
