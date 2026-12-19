@@ -32,7 +32,7 @@ python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 python -m pip install -e ".[dev]"
 dsh-gi demo
-dsh-gi news-search "climate policy" --timespan 7d --limit 25
+dsh-gi news-search "climate policy" --timespan 7d --limit 25 --events
 pytest
 ```
 
@@ -41,6 +41,7 @@ The demo uses local synthetic data and requires no API key or network access. Th
 ## Current integrations
 
 - **GDELT DOC 2.0:** recent multilingual news article discovery. Results preserve article URL, title, observed publication timestamp, source language, source-country label, publisher domain, and image metadata. The connector does not claim that articles are true or independent corroboration.
+- **Tentative event clustering:** canonical URL deduplication, conservative headline similarity grouping, publication timelines, and country/language summaries. This is a reporting-cluster heuristic, not event verification. Headlines in different languages are not automatically recognized as translations.
 
 ## Project layout
 
@@ -48,7 +49,8 @@ The demo uses local synthetic data and requires no API key or network access. Th
 src/dsh_global_intelligence/
   models.py       Shared research and provenance models
   sources.py      Source registry
-  citations.py    Claim-to-source traceability checks
+  citations.py    Citation validation
+  events.py       News deduplication and tentative event timelines
   research.py     Pluggable research orchestration
   reports.py      Markdown research reports
   cli.py          Local demo and news-search commands
