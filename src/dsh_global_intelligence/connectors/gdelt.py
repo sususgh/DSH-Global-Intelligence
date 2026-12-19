@@ -8,7 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -38,7 +38,7 @@ def _parse_seendate(value: str | None) -> datetime | None:
     if not value:
         return None
     try:
-        return datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+        return datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
     except ValueError:
         return None
 
@@ -114,9 +114,11 @@ class GDELTNewsConnector:
         except json.JSONDecodeError as exc:
             raise RuntimeError(f"GDELT returned a non-JSON response: {payload[:200]}") from exc
 
+        if not isinstance(data, dict):
+            raise TypeError("GDELT response must be a JSON object")
         articles = data.get("articles", [])
         if not isinstance(articles, list):
-            raise RuntimeError("GDELT response has an invalid articles field")
+            raise TypeError("GDELT response articles field must be a list")
 
         documents: list[ResearchDocument] = []
         for article in articles:
