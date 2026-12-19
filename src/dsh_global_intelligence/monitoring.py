@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,6 +69,9 @@ def parse_feed(xml_data: bytes, feed_url: str) -> tuple[FeedItem, ...]:
 
 
 def fetch_feed(feed_url: str, *, timeout: float = 15.0) -> tuple[FeedItem, ...]:
+    parsed_url = urlsplit(feed_url)
+    if parsed_url.scheme not in {"http", "https"} or not parsed_url.netloc:
+        raise ValueError("feed URL must use HTTP or HTTPS")
     request = urllib.request.Request(
         feed_url,
         headers={"User-Agent": "DSH-Global-Intelligence/0.1 (+public research feed monitor)"},
